@@ -1,15 +1,18 @@
 import express from "express";
 import cors from "cors";
+import env from "./config/env.js";
 
 const app = express();
 
-// Allow the backend to receive JSON data.
+app.use(
+  cors({
+    origin: env.frontendUrl,
+    credentials: true
+  })
+);
+
 app.use(express.json());
 
-// Allow requests from the frontend during development.
-app.use(cors());
-
-// Simple route used to check whether the backend is working.
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,

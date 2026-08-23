@@ -1,10 +1,16 @@
 import app from "./app.js";
 import env from "./config/env.js";
-import { connectDatabase } from "./config/database.js";
+import {
+  connectDatabase,
+  synchronizeDatabase
+} from "./config/database.js";
+
+import "./domain/index.js";
 
 async function startServer() {
   try {
     await connectDatabase();
+    await synchronizeDatabase();
 
     app.listen(env.port, () => {
       console.log(
