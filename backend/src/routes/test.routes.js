@@ -1,7 +1,6 @@
 import { Router } from "express";
 
 import {
-  validateRegisterData,
   validateLoginData
 } from "../dto/auth.dto.js";
 
@@ -14,17 +13,6 @@ import { validateRequest } from "../middlewares/validate.middleware.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
-
-router.post(
-  "/register-validation",
-  validateRequest(validateRegisterData),
-  (req, res) => {
-    return sendSuccess(res, {
-      message: "Registration data is valid",
-      data: req.validatedData
-    });
-  }
-);
 
 router.post(
   "/login-validation",
