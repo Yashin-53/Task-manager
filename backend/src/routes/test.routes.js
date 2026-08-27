@@ -1,10 +1,6 @@
 import { Router } from "express";
 
 import {
-  validateLoginData
-} from "../dto/auth.dto.js";
-
-import {
   validateCreateTaskData,
   validateUpdateTaskData
 } from "../dto/task.dto.js";
@@ -13,17 +9,6 @@ import { validateRequest } from "../middlewares/validate.middleware.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
-
-router.post(
-  "/login-validation",
-  validateRequest(validateLoginData),
-  (req, res) => {
-    return sendSuccess(res, {
-      message: "Login data is valid",
-      data: req.validatedData
-    });
-  }
-);
 
 router.post(
   "/task-create-validation",
