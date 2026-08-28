@@ -1,5 +1,6 @@
 import app from "./app.js";
 import env from "./config/env.js";
+
 import {
   connectDatabase,
   synchronizeDatabase
@@ -7,10 +8,13 @@ import {
 
 import "./domain/index.js";
 
+import { seedAdminUser } from "./seeds/admin.seed.js";
+
 async function startServer() {
   try {
     await connectDatabase();
     await synchronizeDatabase();
+    await seedAdminUser();
 
     app.listen(env.port, () => {
       console.log(
@@ -19,6 +23,7 @@ async function startServer() {
     });
   } catch (error) {
     console.error("Application startup failed.");
+    console.error(error);
     process.exit(1);
   }
 }

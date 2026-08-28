@@ -9,7 +9,10 @@ const requiredEnvironmentVariables = [
   "DB_USER",
   "DB_PASSWORD",
   "JWT_SECRET",
-  "FRONTEND_URL"
+  "FRONTEND_URL",
+  "ADMIN_NAME",
+  "ADMIN_EMAIL",
+  "ADMIN_PASSWORD"
 ];
 
 for (const variableName of requiredEnvironmentVariables) {
@@ -40,8 +43,8 @@ const env = {
   frontendUrl: process.env.FRONTEND_URL,
 
   admin: {
-    name: process.env.ADMIN_NAME || "System Admin",
-    email: process.env.ADMIN_EMAIL,
+    name: process.env.ADMIN_NAME.trim(),
+    email: process.env.ADMIN_EMAIL.trim().toLowerCase(),
     password: process.env.ADMIN_PASSWORD
   }
 };
