@@ -6,6 +6,10 @@ import {
 
 import AppLayout from "./layouts/AppLayout.jsx";
 
+import ProtectedRoute from "./routes/ProtectedRoute.jsx";
+import PublicOnlyRoute from "./routes/PublicOnlyRoute.jsx";
+import AdminRoute from "./routes/AdminRoute.jsx";
+
 import HomePage from "./pages/HomePage.jsx";
 import LoginPage from "./pages/auth/LoginPage.jsx";
 import RegisterPage from "./pages/auth/RegisterPage.jsx";
@@ -32,50 +36,56 @@ export default function App() {
             element={<HomePage />}
           />
 
-          <Route
-            path="/login"
-            element={<LoginPage />}
-          />
+          <Route element={<PublicOnlyRoute />}>
+            <Route
+              path="/login"
+              element={<LoginPage />}
+            />
 
-          <Route
-            path="/register"
-            element={<RegisterPage />}
-          />
+            <Route
+              path="/register"
+              element={<RegisterPage />}
+            />
+          </Route>
 
-          <Route
-            path="/tasks"
-            element={<TasksPage />}
-          />
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/tasks"
+              element={<TasksPage />}
+            />
 
-          <Route
-            path="/tasks/new"
-            element={<CreateTaskPage />}
-          />
+            <Route
+              path="/tasks/new"
+              element={<CreateTaskPage />}
+            />
 
-          <Route
-            path="/tasks/:id/edit"
-            element={<EditTaskPage />}
-          />
+            <Route
+              path="/tasks/:id/edit"
+              element={<EditTaskPage />}
+            />
 
-          <Route
-            path="/profile"
-            element={<ProfilePage />}
-          />
+            <Route
+              path="/profile"
+              element={<ProfilePage />}
+            />
+          </Route>
 
-          <Route
-            path="/admin"
-            element={<AdminDashboardPage />}
-          />
+          <Route element={<AdminRoute />}>
+            <Route
+              path="/admin"
+              element={<AdminDashboardPage />}
+            />
 
-          <Route
-            path="/admin/users"
-            element={<AdminUsersPage />}
-          />
+            <Route
+              path="/admin/users"
+              element={<AdminUsersPage />}
+            />
 
-          <Route
-            path="/admin/tasks"
-            element={<AdminTasksPage />}
-          />
+            <Route
+              path="/admin/tasks"
+              element={<AdminTasksPage />}
+            />
+          </Route>
 
           <Route
             path="*"

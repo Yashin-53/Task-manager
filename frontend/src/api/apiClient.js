@@ -1,5 +1,9 @@
 import axios from "axios";
-import { getStoredToken } from "../utils/storage.js";
+
+import {
+  clearAuthStorage,
+  getStoredToken
+} from "../utils/storage.js";
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -7,8 +11,6 @@ const apiClient = axios.create({
     "Content-Type": "application/json"
   }
 });
-
-console.log("API URL:", import.meta.env.VITE_API_BASE_URL);
 
 apiClient.interceptors.request.use(
   (config) => {
@@ -22,6 +24,17 @@ apiClient.interceptors.request.use(
     return config;
   },
   (error) => {
+    return Promise.reject(error);
+  }
+);
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      clearAuthStorage();
+    }
+
     return Promise.reject(error);
   }
 );
