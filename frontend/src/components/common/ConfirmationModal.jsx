@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 export default function ConfirmationModal({
   open,
   title,
@@ -8,13 +10,40 @@ export default function ConfirmationModal({
   onConfirm,
   onCancel
 }) {
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    function handleKeyDown(event) {
+      if (
+        event.key === "Escape" &&
+        !loading
+      ) {
+        onCancel();
+      }
+    }
+
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
+    };
+  }, [open, loading, onCancel]);
+
   if (!open) {
     return null;
   }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 px-4 py-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirmation-title"
@@ -48,7 +77,7 @@ export default function ConfirmationModal({
             className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-red-400"
           >
             {loading
-              ? "Deleting..."
+              ? "Please wait..."
               : confirmText}
           </button>
         </div>

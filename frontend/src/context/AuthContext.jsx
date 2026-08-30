@@ -7,6 +7,10 @@ import {
 } from "react";
 
 import {
+  AUTH_LOGOUT_EVENT
+} from "../api/apiClient.js";
+
+import {
   getCurrentProfile,
   loginAccount,
   registerAccount
@@ -35,6 +39,26 @@ export function AuthProvider({ children }) {
     useState(true);
 
   useEffect(() => {
+    function handleForcedLogout() {
+      clearAuthStorage();
+      setToken(null);
+      setUser(null);
+    }
+
+    window.addEventListener(
+      AUTH_LOGOUT_EVENT,
+      handleForcedLogout
+    );
+
+    return () => {
+      window.removeEventListener(
+        AUTH_LOGOUT_EVENT,
+        handleForcedLogout
+      );
+    };
+  }, []);
+
+  useEffect(() => {
     async function restoreSession() {
       if (!token) {
         setUser(null);
@@ -61,17 +85,15 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   async function register(formData) {
-    const result = await registerAccount(
-      formData
-    );
+    const result =
+      await registerAccount(formData);
 
     return result.user;
   }
 
   async function login(formData) {
-    const result = await loginAccount(
-      formData
-    );
+    const result =
+      await loginAccount(formData);
 
     storeToken(result.token);
     storeUser(result.user);
@@ -96,7 +118,8 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(
         token && user
       ),
-      isAdmin: user?.role === "ADMIN",
+      isAdmin:
+        user?.role === "ADMIN",
       register,
       login,
       logout
@@ -111,6 +134,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook is tightly coupled to this context/provider
 export function useAuth() {
   const context = useContext(AuthContext);
 

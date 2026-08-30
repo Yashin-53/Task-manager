@@ -64,6 +64,7 @@ export default function TasksPage() {
     loadTasks();
   }, []);
 
+/* eslint-disable react-hooks/set-state-in-effect -- syncing success banner from URL query params (external source), immediately cleared after read */
   useEffect(() => {
     if (
       searchParams.get("created") === "true"
@@ -97,6 +98,7 @@ export default function TasksPage() {
       );
     }
   }, [searchParams, setSearchParams]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   async function loadTasks() {
     setLoading(true);

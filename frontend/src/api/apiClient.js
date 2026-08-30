@@ -5,8 +5,12 @@ import {
   getStoredToken
 } from "../utils/storage.js";
 
+export const AUTH_LOGOUT_EVENT =
+  "task-manager-auth-logout";
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json"
   }
@@ -33,6 +37,10 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       clearAuthStorage();
+
+      window.dispatchEvent(
+        new Event(AUTH_LOGOUT_EVENT)
+      );
     }
 
     return Promise.reject(error);
