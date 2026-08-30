@@ -18,7 +18,7 @@ export default function TaskCard({
         <div className="min-w-0">
           <h2
             className={[
-              "text-lg font-bold",
+              "break-words text-lg font-bold",
               isCompleted
                 ? "text-slate-500 line-through"
                 : "text-slate-900"
@@ -28,7 +28,7 @@ export default function TaskCard({
           </h2>
 
           {task.description ? (
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
               {task.description}
             </p>
           ) : (
@@ -73,12 +73,23 @@ export default function TaskCard({
           </button>
         )}
 
-        <Link
-          to={`/tasks/${task.id}/edit`}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-        >
-          Edit
-        </Link>
+        {isCompleted && (
+          <Link
+            to={`/tasks/${task.id}/edit`}
+            className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+          >
+            Reopen or Edit
+          </Link>
+        )}
+
+        {!isCompleted && (
+          <Link
+            to={`/tasks/${task.id}/edit`}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            Edit
+          </Link>
+        )}
 
         <button
           type="button"

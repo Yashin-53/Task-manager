@@ -1,5 +1,6 @@
 import FormInput from "../common/FormInput.jsx";
 import SubmitButton from "../common/SubmitButton.jsx";
+import TaskStatusSelect from "./TaskStatusSelect.jsx";
 
 export default function TaskForm({
   formData,
@@ -8,7 +9,8 @@ export default function TaskForm({
   onChange,
   onSubmit,
   submitText = "Save Task",
-  loadingText = "Saving task..."
+  loadingText = "Saving task...",
+  showStatus = false
 }) {
   return (
     <form
@@ -75,6 +77,15 @@ export default function TaskForm({
         error={fieldErrors.dueDate}
         disabled={loading}
       />
+
+      {showStatus && (
+        <TaskStatusSelect
+          value={formData.status}
+          onChange={onChange}
+          disabled={loading}
+          error={fieldErrors.status}
+        />
+      )}
 
       <SubmitButton
         loading={loading}

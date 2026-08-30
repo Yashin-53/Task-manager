@@ -10,18 +10,20 @@ import {
 } from "react-router-dom";
 
 import {
+  deleteTask,
   fetchTasks,
   updateTask
 } from "../../api/taskApi.js";
+
+import ConfirmationModal from "../../components/common/ConfirmationModal.jsx";
+import Loader from "../../components/common/Loader.jsx";
+import Message from "../../components/common/Message.jsx";
+import PageHeader from "../../components/common/PageHeader.jsx";
 
 import EmptyTasks from "../../components/tasks/EmptyTasks.jsx";
 import TaskCard from "../../components/tasks/TaskCard.jsx";
 import TaskFilter from "../../components/tasks/TaskFilter.jsx";
 import TaskSummary from "../../components/tasks/TaskSummary.jsx";
-
-import Loader from "../../components/common/Loader.jsx";
-import Message from "../../components/common/Message.jsx";
-import PageHeader from "../../components/common/PageHeader.jsx";
 
 import {
   getApiErrorMessage
@@ -50,6 +52,14 @@ export default function TasksPage() {
     setCompletingTaskId
   ] = useState(null);
 
+  const [
+    taskSelectedForDeletion,
+    setTaskSelectedForDeletion
+  ] = useState(null);
+
+  const [deleting, setDeleting] =
+    useState(false);
+
   useEffect(() => {
     loadTasks();
   }, []);
@@ -60,6 +70,23 @@ export default function TasksPage() {
     ) {
       setSuccessMessage(
         "Task created successfully."
+      );
+
+      setSearchParams(
+        {},
+        {
+          replace: true
+        }
+      );
+
+      return;
+    }
+
+    if (
+      searchParams.get("updated") === "true"
+    ) {
+      setSuccessMessage(
+        "Task updated successfully."
       );
 
       setSearchParams(
@@ -138,11 +165,57 @@ export default function TasksPage() {
     }
   }
 
-  function handleDeletePlaceholder() {
+  function openDeleteModal(task) {
+    setTaskSelectedForDeletion(task);
+    setError("");
     setSuccessMessage("");
-    setError(
-      "Task deletion will be connected in Part 14."
-    );
+  }
+
+  function closeDeleteModal() {
+    if (deleting) {
+      return;
+    }
+
+    setTaskSelectedForDeletion(null);
+  }
+
+  async function handleDelete() {
+    if (!taskSelectedForDeletion) {
+      return;
+    }
+
+    setDeleting(true);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      await deleteTask(
+        taskSelectedForDeletion.id
+      );
+
+      setTasks((currentTasks) =>
+        currentTasks.filter(
+          (task) =>
+            task.id !==
+            taskSelectedForDeletion.id
+        )
+      );
+
+      setSuccessMessage(
+        `"${taskSelectedForDeletion.title}" deleted successfully.`
+      );
+
+      setTaskSelectedForDeletion(null);
+    } catch (requestError) {
+      setError(
+        getApiErrorMessage(
+          requestError,
+          "Unable to delete task"
+        )
+      );
+    } finally {
+      setDeleting(false);
+    }
   }
 
   if (loading) {
@@ -209,13 +282,27 @@ export default function TasksPage() {
                 completingTaskId === task.id
               }
               onComplete={handleComplete}
-              onDelete={
-                handleDeletePlaceholder
-              }
+              onDelete={openDeleteModal}
             />
           ))}
         </div>
       )}
+
+      <ConfirmationModal
+        open={Boolean(
+          taskSelectedForDeletion
+        )}
+        title="Delete Task"
+        message={
+          taskSelectedForDeletion
+            ? `Are you sure you want to permanently delete "${taskSelectedForDeletion.title}"?`
+            : ""
+        }
+        confirmText="Delete Task"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={closeDeleteModal}
+      />
     </div>
   );
 }
